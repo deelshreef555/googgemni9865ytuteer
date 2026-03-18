@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Global Coin Center - Official Recharge</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #000000;
+  color: #ffffff;
+}
+
+.header {
+  padding: 25px;
+  text-align: center;
+  background: #111;
+  border-bottom: 1px solid #333;
+  font-size: 18px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  color: #fe2c55;
+}
+
+.wallet-section {
+  background: linear-gradient(135deg, #1a1a1a 0%, #000 100%);
+  margin: 20px auto;
+  padding: 30px;
+  border-radius: 20px;
+  text-align: center;
+  max-width: 380px;
+  border: 1px solid #fe2c5544;
+  box-shadow: 0 15px 35px rgba(254, 44, 85, 0.1);
+}
+
+.label { color: #888; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+.balance-val { font-size: 38px; font-weight: 800; margin: 10px 0; }
+
+.container { max-width: 400px; margin: auto; padding: 15px; }
+
+.package-card {
+  background: #161616;
+  padding: 20px;
+  margin-bottom: 15px;
+  border-radius: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid #222;
+  transition: all 0.3s ease;
+}
+
+.package-card:hover { border-color: #fe2c55; transform: translateY(-2px); }
+
+.coin-amount { font-size: 18px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+
+.buy-btn {
+  background: #fe2c55;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(254, 44, 85, 0.3);
+}
+
+.trust-badges {
+  text-align: center;
+  margin-top: 30px;
+  font-size: 11px;
+  color: #555;
+  line-height: 1.8;
+}
+
+/* Auth Loader */
+.auth-screen {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: #000;
+  z-index: 1000;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.loader-ring {
+  width: 60px; height: 60px;
+  border: 4px solid #222;
+  border-top: 4px solid #fe2c55;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin { 100% { transform: rotate(360deg); } }
+
+.success-pop {
+  position: fixed;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%) scale(0.9);
+  background: #1a1a1a;
+  padding: 40px;
+  border-radius: 24px;
+  text-align: center;
+  visibility: hidden;
+  opacity: 0;
+  transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  z-index: 1001;
+  border: 1px solid #333;
+  width: 80%;
+}
+
+.success-pop.active { visibility: visible; opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+</style>
+</head>
+
+<body>
+
+<div class="header">SECURE CHECKOUT</div>
+
+<div class="container">
+  <div class="wallet-section">
+    <div class="label">Available Balance</div>
+    <div class="balance-val"><span id="current_bal">1,250</span></div>
+    <div style="font-size: 12px; color:#4bb543;">? Verified Account</div>
+  </div>
+
+  <div class="package-card">
+    <div class="coin-amount">?? 70 Coins</div>
+    <button class="buy-btn" onclick="initiate(70)">$0.99</button>
+  </div>
+
+  <div class="package-card">
+    <div class="coin-amount">?? 350 Coins</div>
+    <button class="buy-btn" onclick="initiate(350)">$4.99</button>
+  </div>
+
+  <div class="package-card">
+    <div class="coin-amount">?? 700 Coins</div>
+    <button class="buy-btn" onclick="initiate(700)">$9.99</button>
+  </div>
+
+  <div class="trust-badges">
+    ?? 256-bit SSL SECURE PAYMENT<br>
+    PCI DSS COMPLIANT | NO SERVICE FEE<br>
+    <span style="font-size:14px;">?? VISA • MASTERCARD • APPLE PAY</span>
+  </div>
+</div>
+
+<div class="auth-screen" id="loader">
+  <div class="loader-ring"></div>
+  <p style="margin-top:20px; color:#fe2c55; font-weight:600;">Authorizing...</p>
+</div>
+
+<div class="success-pop" id="success">
+  <div style="font-size: 60px; margin-bottom: 10px;">?</div>
+  <h2 style="margin:0;">Transaction Complete</h2>
+  <p style="color:#888; margin: 15px 0;" id="details"></p>
+  <button onclick="hide()" style="background:#333; color:white; border:none; padding:12px 30px; border-radius:8px; cursor:pointer;">Dismiss</button>
+</div>
+
+<script>
+let total = 1250;
+
+function initiate(qty) {
+  document.getElementById("loader").style.display = "flex";
+
+  setTimeout(() => {
+    document.getElementById("loader").style.display = "none";
+    
+    let target = total + qty;
+    let counter = setInterval(() => {
+      total += Math.ceil(qty/20);
+      if (total >= target) {
+        total = target;
+        clearInterval(counter);
+      }
+      document.getElementById("current_bal").innerText = total.toLocaleString();
+    }, 40);
+
+    document.getElementById("details").innerText = "Order ID: #TXN-" + Math.floor(Math.random()*999999) + "\nAdded " + qty + " Coins successfully.";
+    document.getElementById("success").classList.add("active");
+  }, 3000);
+}
+
+function hide() {
+  document.getElementById("success").classList.remove("active");
+}
+</script>
+
+</body>
+</html>
